@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#044e7e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<title>Compras</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <h1>Compras</h1>
+    <label class="store">
+      <span>Loja</span>
+      <select id="storeSelect" aria-label="Loja atual"></select>
+    </label>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><i class="dot bh"></i>BH</span>
+    <span><i class="dot sl"></i>7L</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="lista" role="tab">Lista</button>
+    <button class="tab" data-view="calc" role="tab">Comparar</button>
+    <button class="tab" data-view="config" role="tab">Ajustes</button>
+  </nav>
+</header>
+
+<main>
+  <!-- LISTA -->
+  <section id="view-lista" class="view active">
+    <div class="filters" role="group" aria-label="Filtrar por destino">
+      <button class="chip active" data-filter="all">Tudo</button>
+      <button class="chip bh" data-filter="BH">BH</button>
+      <button class="chip sl" data-filter="7L">7L</button>
+      <button class="chip ghost" id="btnRecorrentes">+ Recorrentes</button>
+    </div>
+    <ul id="list" class="list"></ul>
+    <p id="empty" class="empty">Lista vazia. Escreva abaixo ou toque no microfone do teclado para ditar. Exemplo: <em>arroz, feijão e leite para BH</em>.</p>
+    <button id="btnClear" class="btn-clear" hidden>Limpar comprados</button>
+  </section>
+
+  <!-- CALCULADORA -->
+  <section id="view-calc" class="view">
+    <p class="hint">Informe preço e quantidade de cada produto. O app converte para a mesma unidade e mostra o mais barato.</p>
+    <div id="calcResult" class="calc-result"></div>
+    <div id="calcRows"></div>
+    <button id="btnAddCalc" class="btn-secondary">+ Outro produto</button>
+    <button id="btnResetCalc" class="btn-link">Limpar</button>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="view-config" class="view">
+    <h2>Lojas</h2>
+    <ul id="storeList" class="simple-list"></ul>
+    <form id="storeForm" class="inline-form">
+      <input id="storeName" placeholder="Nova loja (ex.: Supermercado X, 7L)" autocomplete="off">
+      <button class="btn-secondary">Adicionar</button>
+    </form>
+
+    <h2>Destino padrão</h2>
+    <p class="hint">Usado quando você não diz "para BH" ou "para 7L".</p>
+    <div class="filters" role="group">
+      <button class="chip bh" data-default="BH">BH</button>
+      <button class="chip sl" data-default="7L">7L</button>
+    </div>
+
+    <h2>Cópia de segurança</h2>
+    <p class="hint">Os dados ficam só neste telefone. Exporte de vez em quando e salve no app do Google Drive, na pasta Claude › Compras.</p>
+    <button id="btnExport" class="btn-secondary">Exportar cópia</button>
+    <label class="btn-secondary file-btn">Restaurar cópia<input id="fileImport" type="file" accept="application/json,.json" hidden></label>
+    <p id="lastBackup" class="hint"></p>
+
+    <h2>Catálogo</h2>
+    <p class="hint">Itens que já passaram pela lista. Toque em × para esquecer um item e o histórico de preços dele.</p>
+    <ul id="catalogList" class="simple-list"></ul>
+  </section>
+</main>
+
+<form id="addBar" class="addbar" autocomplete="off">
+  <button type="button" id="destToggle" class="dest-toggle bh" aria-label="Destino do novo item">BH</button>
+  <input id="addInput" list="catalogNames" enterkeyhint="done" placeholder="Adicionar item">
+  <datalist id="catalogNames"></datalist>
+  <button class="btn-add" aria-label="Adicionar">+</button>
+</form>
+
+<!-- Folha de edição -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-body" role="dialog" aria-modal="true">
+    <div id="sheetContent"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
