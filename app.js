@@ -1,7 +1,10 @@
 'use strict';
 
 /* ===== Configuração ===== */
-const SCRIPT_URL = ''; // endereço do script da planilha; se vazio, informado em Ajustes
+const SCRIPT_URL = ''; // endereço confirmado do script; se vazio, usa as alternativas abaixo ou Ajustes
+// Endereço lido de uma captura de tela, com letras ambíguas (0/O, l/I):
+// o app testa as alternativas e guarda a que responder.
+const SCRIPT_CANDIDATES = ["https://script.google.com/macros/s/AKfycbxR2ThBXi5Bn0ShCNtk-h6APD_AExtflXVxzhZTwyDb3XVZlSDFh26nxS-Yk2nLrRmn/exec", "https://script.google.com/macros/s/AKfycbxR2ThBXi5Bn0ShCNtk-h6APD_AExtflXVxzhZTwyDb3XVZISDFh26nxS-Yk2nLrRmn/exec", "https://script.google.com/macros/s/AKfycbxR2ThBXi5Bn0ShCNtk-h6APD_AExtfIXVxzhZTwyDb3XVZlSDFh26nxS-Yk2nLrRmn/exec", "https://script.google.com/macros/s/AKfycbxR2ThBXi5Bn0ShCNtk-h6APD_AExtfIXVxzhZTwyDb3XVZISDFh26nxS-Yk2nLrRmn/exec", "https://script.google.com/macros/s/AKfycbxR2ThBXi5BnOShCNtk-h6APD_AExtflXVxzhZTwyDb3XVZlSDFh26nxS-Yk2nLrRmn/exec", "https://script.google.com/macros/s/AKfycbxR2ThBXi5BnOShCNtk-h6APD_AExtflXVxzhZTwyDb3XVZISDFh26nxS-Yk2nLrRmn/exec", "https://script.google.com/macros/s/AKfycbxR2ThBXi5BnOShCNtk-h6APD_AExtfIXVxzhZTwyDb3XVZlSDFh26nxS-Yk2nLrRmn/exec", "https://script.google.com/macros/s/AKfycbxR2ThBXi5BnOShCNtk-h6APD_AExtfIXVxzhZTwyDb3XVZISDFh26nxS-Yk2nLrRmn/exec"];
 const CACHE_KEY = 'compras.v2';
 const OLD_KEY = 'compras.v1';
 const SECTIONS = [
@@ -36,7 +39,7 @@ function load() {
   catch (e) { return blankState(); }
 }
 function save() { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); }
-const scriptUrl = () => SCRIPT_URL || state.url;
+const scriptUrl = () => SCRIPT_URL || state.url || SCRIPT_CANDIDATES[0];
 const connected = () => !!(scriptUrl() && state.pass);
 
 /* ===== Utilidades ===== */
@@ -104,8 +107,18 @@ async function sync() {
   syncing = true; renderStatus();
   const sent = state.pending.slice();
   try {
-    const r = await fetch(scriptUrl(), { method: 'POST', body: JSON.stringify({ senha: state.pass, ops: sent }), redirect: 'follow' });
-    const data = await r.json();
+    const body = JSON.stringify({ senha: state.pass, ops: sent });
+    const urls = (SCRIPT_URL || state.url) ? [scriptUrl()] : SCRIPT_CANDIDATES;
+    let data = null;
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { method: 'POST', body, redirect: 'follow' });
+        data = await r.json();
+        if (!SCRIPT_URL && !state.url) state.url = u; // achou o endereço certo
+        break;
+      } catch (e) { data = null; }
+    }
+    if (!data) throw new Error('rede');
     if (!data.ok) throw new Error(data.erro === 'senha' ? 'Senha incorreta' : (data.erro || 'erro'));
     state.pending = state.pending.slice(sent.length);
     state.items = data.itens.map(i => Object.assign(i, { local: fromSheet(i.local) }));

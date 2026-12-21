@@ -1,4 +1,4 @@
-const CACHE = 'compras-v2';
+const CACHE = 'compras-v3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
