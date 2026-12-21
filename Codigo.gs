@@ -52,6 +52,7 @@ function aplicar_(ss, op) {
       if (linhaDoId_(lista, C.id, op.id) > 0) return; // já gravado (reenvio)
       lista.appendRow([op.item, op.qtd || '', op.local, false, new Date(op.incluido || Date.now()),
         op.origem || 'app', op.secao || '', '', false, op.id]);
+      caixas_(lista, lista.getLastRow());
       return;
     }
     case 'update': {
@@ -100,6 +101,12 @@ function aplicar_(ss, op) {
   }
 }
 
+// Caixas de seleção em Comprado e Arquivado da linha r
+function caixas_(sh, r) {
+  sh.getRange(r, C.comprado).insertCheckboxes();
+  sh.getRange(r, C.arquivado).insertCheckboxes();
+}
+
 function ms_(v) { return v instanceof Date ? v.getTime() : (v ? Number(new Date(v)) || null : null); }
 function verdadeiro_(v) { return v === true || String(v).toUpperCase() === 'TRUE' || String(v).toUpperCase() === 'VERDADEIRO'; }
 
@@ -110,11 +117,13 @@ function ler_(ss) {
   if (n > 0) {
     const rng = lista.getRange(2, 1, n, NCOL);
     const v = rng.getValues();
-    let mudou = false;
+    let mudou = false; const novas = [];
     v.forEach(function (row, i) {
       if (!String(row[C.item - 1]).trim()) return;
       if (!row[C.id - 1]) { // linha incluída por fora (Claude ou à mão): ganha um ID
-        row[C.id - 1] = Utilities.getUuid(); mudou = true;
+        row[C.id - 1] = Utilities.getUuid(); mudou = true; novas.push(i + 2);
+        if (row[C.comprado - 1] === '') row[C.comprado - 1] = false;
+        if (row[C.arquivado - 1] === '') row[C.arquivado - 1] = false;
         if (row[C.incluido - 1] === '') row[C.incluido - 1] = new Date();
         if (row[C.origem - 1] === '') row[C.origem - 1] = 'Claude';
       }
@@ -128,7 +137,10 @@ function ler_(ss) {
       catalogo[nome.toLowerCase()] = { item: nome, local: it.local, secao: it.secao };
       if (!verdadeiro_(row[C.arquivado - 1])) itens.push(it);
     });
-    if (mudou) rng.setValues(v);
+    if (mudou) {
+      rng.setValues(v);
+      novas.forEach(function (r) { caixas_(lista, r); });
+    }
   }
   const precosOut = [];
   const np = precos.getLastRow() - 1;
