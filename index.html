@@ -18,14 +18,16 @@
 <header class="top">
   <div class="top-row">
     <h1>Compras</h1>
+    <button id="btnSync" class="btn-sync" aria-label="Atualizar da planilha">⟳</button>
     <label class="store">
       <span>Loja</span>
       <select id="storeSelect" aria-label="Loja atual"></select>
     </label>
   </div>
-  <div class="legend" aria-hidden="true">
-    <span><i class="dot bh"></i>BH</span>
-    <span><i class="dot sl"></i>7L</span>
+  <div class="legend">
+    <span aria-hidden="true"><i class="dot bh"></i>BH</span>
+    <span aria-hidden="true"><i class="dot sl"></i>7L</span>
+    <span id="syncStatus" class="sync-status"></span>
   </div>
   <nav class="tabs" role="tablist">
     <button class="tab active" data-view="lista" role="tab">Lista</button>
@@ -37,6 +39,7 @@
 <main>
   <!-- LISTA -->
   <section id="view-lista" class="view active">
+    <div id="ptr" class="ptr">Puxe para atualizar</div>
     <div class="filters" role="group" aria-label="Filtrar por destino">
       <button class="chip active" data-filter="all">Tudo</button>
       <button class="chip bh" data-filter="BH">BH</button>
@@ -73,15 +76,14 @@
       <button class="chip sl" data-default="7L">7L</button>
     </div>
 
-    <h2>Cópia de segurança</h2>
-    <p class="hint">Os dados ficam só neste telefone. Exporte de vez em quando e salve no app do Google Drive, na pasta Claude › Compras.</p>
-    <button id="btnExport" class="btn-secondary">Exportar cópia</button>
-    <label class="btn-secondary file-btn">Restaurar cópia<input id="fileImport" type="file" accept="application/json,.json" hidden></label>
-    <p id="lastBackup" class="hint"></p>
-
-    <h2>Catálogo</h2>
-    <p class="hint">Itens que já passaram pela lista. Toque em × para esquecer um item e o histórico de preços dele.</p>
-    <ul id="catalogList" class="simple-list"></ul>
+    <h2>Conexão com a planilha</h2>
+    <p class="hint">A lista fica na planilha "Compras" do seu Google Drive (Claude › Compras).</p>
+    <form id="connForm" autocomplete="off">
+      <label class="field">Endereço do script<input id="connUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <label class="field">Senha<input id="connPass" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <button class="btn-primary">Conectar</button>
+    </form>
+    <p id="connInfo" class="hint"></p>
   </section>
 </main>
 

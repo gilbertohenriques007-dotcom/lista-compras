@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 :root {
   --bh: #044e7e;
   --sl: #eb982c;
@@ -215,3 +216,12 @@ body.no-addbar .addbar { display: none; }
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
 }
 .toast button { background: none; border: 0; color: var(--sl); font-weight: 700; font-size: 16px; }
+
+.btn-sync { margin-left: auto; border: 0; background: none; font-size: 24px; color: var(--bh); width: 44px; height: 44px; }
+.btn-sync.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sync-status { margin-left: auto; font-size: 12px; }
+.sync-status.warn { color: #b42318; }
+.ptr { height: 0; overflow: hidden; text-align: center; color: var(--muted); font-size: 14px; transition: height .15s; }
+.ptr.show { height: 36px; line-height: 36px; }
+.item .qty { color: var(--muted); font-size: 15px; margin-left: 6px; }
